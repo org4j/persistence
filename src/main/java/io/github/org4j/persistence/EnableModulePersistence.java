@@ -19,5 +19,6 @@ public @interface EnableModulePersistence {
 
   String changelog();
 
-  Class<?> entities();
+  /** One class from each package that holds the module's entities: its own, a library's. */
+  Class<?>[] entities();
 }

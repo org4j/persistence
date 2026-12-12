@@ -93,7 +93,10 @@ class ModulePersistenceIT {
       schema = "b",
       prefix = "app.db.b",
       changelog = "db/b/changelog.yaml",
-      entities = io.github.org4j.persistence.b.Note.class)
+      entities = {
+        io.github.org4j.persistence.b.Note.class,
+        io.github.org4j.persistence.b.tag.Tag.class
+      })
   static class ModuleB {}
 
   @Configuration(proxyBeanMethods = false)
@@ -199,6 +202,13 @@ class ModulePersistenceIT {
   void anAnnotatedModulesTransactionsUseItsOwnEntityManager() {
     assertThat(((JpaTransactionManager) bTransactions).getEntityManagerFactory())
         .isSameAs(bEntities);
+  }
+
+  @Test
+  void aModuleMapsTheEntitiesOfEveryPackageItNames() {
+    assertThat(bEntities.getMetamodel().getEntities())
+        .extracting(type -> type.getJavaType().getSimpleName())
+        .containsExactlyInAnyOrder("Note", "Tag");
   }
 
   @Test
