@@ -45,7 +45,7 @@ class ModulePersistenceRegistrar implements ImportBeanDefinitionRegistrar {
         entityManagerFactory,
         BeanDefinitionBuilder.rootBeanDefinition(ModulePersistence.class, "entityManagerFactory")
             .addConstructorArgValue(schema)
-            .addConstructorArgValue(module.getClass("entities"))
+            .addConstructorArgValue(module.getClassArray("entities"))
             .addConstructorArgReference(dataSource)
             .addDependsOn(liquibase));
     register(

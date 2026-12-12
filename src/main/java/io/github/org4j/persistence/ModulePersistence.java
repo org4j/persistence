@@ -2,6 +2,7 @@ package io.github.org4j.persistence;
 
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
+import java.util.Arrays;
 import java.util.Map;
 import javax.sql.DataSource;
 import liquibase.integration.spring.SpringLiquibase;
@@ -45,10 +46,16 @@ public class ModulePersistence {
 
   public static LocalContainerEntityManagerFactoryBean entityManagerFactory(
       String schema, Class<?> anyEntity, DataSource dataSource) {
-    var factory = new LocalContainerEntityManagerFactoryBean();
+    return entityManagerFactory(schema, new Class<?>[] {anyEntity}, dataSource);
+  }
+
+  public static LocalContainerEntityManagerFactoryBean entityManagerFactory(
+      String schema, Class<?>[] entities, DataSource dataSource) {
+    LocalContainerEntityManagerFactoryBean factory = new LocalContainerEntityManagerFactoryBean();
     factory.setPersistenceUnitName(schema);
     factory.setDataSource(dataSource);
-    factory.setPackagesToScan(anyEntity.getPackageName());
+    factory.setPackagesToScan(
+        Arrays.stream(entities).map(Class::getPackageName).toArray(String[]::new));
     factory.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
     factory.setJpaPropertyMap(
         Map.of(
